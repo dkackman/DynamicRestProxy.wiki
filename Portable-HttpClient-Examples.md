@@ -25,11 +25,11 @@ The DynamicRestClient constructor has an optional parameter where calling code c
 
 And finally the DynamicRestClient constructor can also take an optional callback method so calling code can perform any final configuration of an HttpRequest immediately before its invocation. If supplied this callback will called before each invocation of an http request.
 
-            dynamic proxy = new DynamicRestClient("https://www.googleapis.com/oauth2/v1/userinfo", null, async request =>
-                {
-                    var token = await _oauth2Service.GetAccessToken();
-                    request.Headers.Authorization = new AuthenticationHeaderValue("OAuth", token);
-                });
+    dynamic proxy = new DynamicRestClient("https://www.googleapis.com/oauth2/v1/userinfo", null, async request =>
+        {
+            var token = await _oauth2Service.GetAccessToken();
+            request.Headers.Authorization = new AuthenticationHeaderValue("OAuth", token);
+        });
 
 The [HttpClientProxy](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/HttpClientProxy.cs) on the other hand wraps an HttpClient instance created and configured in the calling code. It allows for the more control over the setup of the HttpClient but therefore requires more code. Calling code is responsible for the lifetime and disposal of the HttpClient.
 
