@@ -1,6 +1,6 @@
 The portable version of this code has both a client class and a proxy class that use [System.Net.Http.HttpClient](http://msdn.microsoft.com/en-us/library/system.net.http.httpclient(v=vs.118).aspx) for communication.
 
-The [HttpClientProxy](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/HttpClientProxy.cs) on the other hand wraps an HttpClient instance created and configured in the calling code. It allows for the more control over the setup of the HttpClient but therefore requires more code. Calling code is responsible for the lifetime and disposal of the HttpClient.
+The [HttpClientProxy](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/HttpClientProxy.cs) wraps an HttpClient instance created and configured in the calling code. It allows for control over the setup of the HttpClient but requires more code. Calling code is responsible for the lifetime and disposal of the HttpClient.
 
             var handler = new HttpClientHandler();
             if (handler.SupportsAutomaticDecompression)
