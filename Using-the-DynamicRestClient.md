@@ -2,26 +2,26 @@ The portable version of this code has both a client class and a proxy class that
 
 The [DynamicRestClient](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/DynamicRestClient.cs) encapsulates the HttpClient instance and makes some assumptions about how to configure it to support the most common ways Rest APIs are constructed. An HttpClient is created for each verb invocation. Calling code does not need to worry about lifetime management or disposal.
 
-            dynamic client = new DynamicRestClient("http://dev.virtualearth.net/REST/v1/");
+    dynamic client = new DynamicRestClient("http://dev.virtualearth.net/REST/v1/");
 
-            var result = await client.Locations.get(postalCode: "55116", countryRegion: "US", key: CredentialStore.Key("bing"));
+    var result = await client.Locations.get(postalCode: "55116", countryRegion: "US", key: CredentialStore.Key("bing"));
 
-            Assert.AreEqual(result.statusCode, 200);
-            Assert.IsTrue(result.resourceSets.Count > 0);
-            Assert.IsTrue(result.resourceSets[0].resources.Count > 0);
+    Assert.AreEqual(result.statusCode, 200);
+    Assert.IsTrue(result.resourceSets.Count > 0);
+    Assert.IsTrue(result.resourceSets[0].resources.Count > 0);
 
-            var r = result.resourceSets[0].resources[0].point.coordinates;
-            Assert.IsTrue((44.9108238220215).AboutEqual((double)r[0]));
-            Assert.IsTrue((-93.1702041625977).AboutEqual((double)r[1]));
+    var r = result.resourceSets[0].resources[0].point.coordinates;
+    Assert.IsTrue((44.9108238220215).AboutEqual((double)r[0]));
+    Assert.IsTrue((-93.1702041625977).AboutEqual((double)r[1]));
 
 The DynamicRestClient constructor has an optional parameter where calling code can supply default parameters and headers.
 
-            var defaults = new DynamicRestClientDefaults();
-            defaults.DefaultParameters.Add("key", CredentialStore.Key("bing"));
+    var defaults = new DynamicRestClientDefaults();
+    defaults.DefaultParameters.Add("key", CredentialStore.Key("bing"));
 
-            dynamic client = new DynamicRestClient("http://dev.virtualearth.net/REST/v1/", defaults);
+    dynamic client = new DynamicRestClient("http://dev.virtualearth.net/REST/v1/", defaults);
 
-            var result = await client.Locations.get(postalCode: "55116", countryRegion: "US");
+    var result = await client.Locations.get(postalCode: "55116", countryRegion: "US");
 
 These defaults apply to any request made on any endpoint created from the root client object.
 
@@ -39,24 +39,25 @@ Passing multiple unnamed arguments will result in multi-part content. Objects ar
 ### Named Arguments
 Named arguments are passed following the [C# named arguments syntax](http://msdn.microsoft.com/en-us/library/dd264739.aspx). Named arguments are considered to be request parameters with the name being the parameter name and its value the parameter value.
 
-      dynamic client = new DynamicRestClient("http://openstates.org/api/v1/")
-      var result = await client.bills.get(state: "mn", chamber: "upper", status: "passed_upper");
+    dynamic client = new DynamicRestClient("http://openstates.org/api/v1/")
+    var result = await client.bills.get(state: "mn", chamber: "upper", status: "passed_upper");
 
 Would result in the following endpoint url:
 http://openstates.org/api/v1/bills?state=mn&chamber=upper&status=passed_upper
 
 By default POST request parameters are serialized to the request body as application/x-www-form-urlencoded. If a POST request parameter needs to be a url query parameter, wrap the value object in a PostUrlParam, which will force it to be part of the endpoint url.
 
-            var defaults = new DynamicRestClientDefaults();
-            defaults.OAuthToken = _token;
+    var defaults = new DynamicRestClientDefaults();
+    defaults.OAuthToken = _token;
 
-            dynamic google = new DynamicRestClient("https://www.googleapis.com/", defaults);
+    dynamic google = new DynamicRestClient("https://www.googleapis.com/", defaults);
 
-            using (var stream = new StreamInfo(File.OpenRead(@"D:\temp\test.png"), "image/png"))
-            {
-                dynamic result = await google.upload.storage.v1.b.unit_tests.o.post(stream, name: new PostUrlParam("test_object"), uploadType: new PostUrlParam("media"));
-                Assert.IsNotNull(result);
-            }
+    using (var stream = new StreamInfo(File.OpenRead(@"D:\temp\test.png"), "image/png"))
+    {
+        dynamic result = await google.upload.storage.v1.b.unit_tests.o.post(stream, name: new PostUrlParam("test_object"), uploadType: new PostUrlParam("media"));
+        Assert.IsNotNull(result);
+    }
+
 For all other request types named arguemnts result in query parameters.
 
 ### Escape Mechanisms
