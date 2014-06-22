@@ -1,7 +1,9 @@
-These patterns apply to any class that derives from [DynamicRestProxy](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy/RestProxy.cs) but we'll use the [DynamicRestClient](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/DynamicRestClient.cs) for examples. 
+This page still in progress
+
+These patterns apply to any class that derives from https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy/RestProxy.cs[DynamicRestProxy] but we'll use the https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy/RestProxy.cs[DynamicRestClient]for examples. 
 
 # Introduction
-A typical rest endpoint path might contain a mixture of static structure, api versioning and data (identifiers specifying which remote object to operate on). Take for example the [google cloud storage object insert endpoint](https://developers.google.com/storage/docs/json_api/v1/objects/insert):
+A typical rest endpoint path might contain a mixture of static structure, api versioning and data (identifiers specifying which remote object to operate on). Take for example the https://developers.google.com/storage/docs/json_api/v1/objects/insert[google cloud storage object insert endpoint]:
 
 `https://www.googleapis.com/upload/storage/v1/b/{bucket}/o`
 
@@ -32,4 +34,3 @@ Since we now have a dynamic object with the enumeration of all of the buckets we
 
     dynamic bucket = buckets.items.First().id;
 
-[page in progress]
