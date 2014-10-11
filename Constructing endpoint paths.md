@@ -7,7 +7,7 @@ A typical rest endpoint path might contain a mixture of static structure, api ve
 
 which is a mix of static structure (i.e. a namespace hierarchy to drill through that will never change for a given version) `https://www.googleapis.com/upload/storage/`, a version `v1/`, more static structure `b/`, a data element `{bucket}/` and yet more static structure `o`. Thus code has to be written for each endpoint that correctly cobbles together the complete path from a combination of elements that will never change (static structure), might sometimes change (version) and will always change (data). 
 
-Of course that's nothing too daunting with some string.formats and plenty of UrlEscaping, but I've always found it distracting, repetitive and doesn't follow the normal programming idioms we are used to. A rest endpoint is just another method call, albeit one who's implementation is well separated from the caller's process.
+Of course that's nothing too daunting with some `string.formats` and plenty of `UrlEscaping`, but I've always found it distracting, repetitive and doesn't follow the normal programming idioms we are used to. A rest endpoint is just another method call, albeit one who's implementation is well separated from the caller's process.
 
 The DLR gives us a way to mix the static and dynamic parts of a rest invocation in a way that feels more like local method invocations.
 
@@ -62,3 +62,58 @@ Since we now have a dynamic object with the enumeration of all of the buckets we
         }
     }
 
+The entire program looks like this, enabling easy access to a REST api with no static DTO types or wrapper classes:
+
+    using System;
+    using System.Threading.Tasks;
+
+    using DynamicRestProxy.PortableHttpClient;
+
+    using UnitTestHelpers;
+
+    namespace GoogleStorageConsole
+    {
+        class Program
+        {
+            static void Main(string[] args)
+            {
+                Console.WriteLine("What is the name of the storage project?"); // "direct-link-612"
+                var project = Console.ReadLine();
+
+                var t = EnumerateObjects(project);
+
+                t.Wait();
+            }
+
+            private static async Task EnumerateObjects(string project)
+            {
+                var auth = new GoogleOAuth2("https://www.googleapis.com/auth/devstorage.read_write");
+                var token = await auth.Authenticate("");
+
+                var defaults = new DynamicRestClientDefaults()
+                {
+                    AuthScheme = "OAuth",
+                    AuthToken = token
+                };
+
+                dynamic google = new DynamicRestClient("https://www.googleapis.com/", defaults);
+                dynamic bucketEndPoint = google.storage.v1.b;
+                dynamic buckets = await bucketEndPoint.get(project: project);
+
+                foreach (var bucket in buckets.items)
+                {
+                    Console.WriteLine("bucket {0}: {1}", bucket.id, bucket.name);
+
+                    dynamic contents = await bucketEndPoint(bucket.id).o.get();
+
+                    foreach (var item in contents.items)
+                    {
+                        Console.WriteLine("\tid: {0}", item.id);
+                        Console.WriteLine("\tname: {0}", item.name);
+                        Console.WriteLine("\tcontent type: {0}", item.contentType);
+                        Console.WriteLine("\t-----");
+                    }
+                }
+            }
+        }
+    }
