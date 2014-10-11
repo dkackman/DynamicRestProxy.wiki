@@ -75,7 +75,7 @@ The entire program looks like this, enabling easy access to a REST api with no s
         {
             static void Main(string[] args)
             {
-                Console.WriteLine("What is the name of the storage project?"); // "direct-link-612"
+                Console.WriteLine("What is the name of the storage project?"); 
                 var project = Console.ReadLine();
 
                 var t = EnumerateObjects(project);
