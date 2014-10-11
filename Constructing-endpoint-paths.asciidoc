@@ -1,9 +1,7 @@
-This page still in progress
-
 These patterns apply to any class that derives from https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy/RestProxy.cs[DynamicRestProxy] but we'll use the https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy/RestProxy.cs[DynamicRestClient] for this example. 
 
 # Introduction
-A typical rest endpoint path might contain a mixture of static structure, api versioning and data (identifiers specifying which remote object to operate on). Take for example the https://developers.google.com/storage/docs/json_api/v1/objects/insert[google cloud storage object insert endpoint]:
+A typical rest endpoint path might contain a mixture of static structure, api versioning and data (identifiers specifying which remote objects to operate on). Take for example the https://developers.google.com/storage/docs/json_api/v1/objects/insert[google cloud storage object insert endpoint]:
 
 `https://www.googleapis.com/upload/storage/v1/b/{bucket}/o`
 
@@ -14,14 +12,16 @@ Of course that's nothing too daunting with some string.formats and plenty of Url
 The DLR gives us a way to mix the static and dynamic parts of a rest invocation in a way that feels more like local method invocations.
 
 # Enumerating Google Storage Buckets
-We'll write a short console application that uses the Dynamic Rest Client to enumerate all of the buckets and their items in a Google Cloud Storage project. It uses a couple helper class to deal with authorization and storage of the auth tokens, but the essence of the program is only a handful of code.
+We'll write a short console application that uses the https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/DynamicRestClient.cs[Dynamic Rest Client] to enumerate all of the buckets and their items in a https://cloud.google.com/storage/docs/json_api/v1/[Google Cloud Storage] project. It uses a couple helper classes to deal with authorization and storage of the auth tokens, but the essence of the program is only a handful of code.
 
 ## Setting up
-First just an entry point and calling a task.
+First just an entry point, asking the user for a storage project name and calling a task:
 
     static void Main(string[] args)
     {
-        var t = Task.Run((Func<Task>)Do);
+        Console.WriteLine("What is the name of the storage project?");
+        var project = Console.ReadLine();
+        var t = EnumerateObjects(project);
         t.Wait();
     }
 
@@ -35,7 +35,7 @@ Endpoint paths are specified as part of a call chain of methods and properties o
 
     dynamic google = new DynamicRestClient("https://www.googleapis.com/");
 
-all subsequent calls to the object `google `will be rooted at https://www.googleapis.com/. Any property access, method call or delegate invocation to that root instance that is not an http verb invocation (get, put, post, delete) will return a dynamic object relative to the root instance that can thus be chained together to form a complete path.
+all subsequent calls to the object `google `will be rooted at https://www.googleapis.com/. Any property access, method call or delegate invocation to that root instance that is not an http verb invocation (get, put, post, delete) will return a dynamic object relative to the root instance which cans be chained together to form a complete path.
 
 So if we wanted to get to the version 1 of the bucket upload storage API we could do this:
 
@@ -43,11 +43,22 @@ So if we wanted to get to the version 1 of the bucket upload storage API we coul
 
 Version number aside, all of the elements in this path are static structure and can compiled into our code. Any change to that endpoint would likely require a recompile anyway.
 
-The bucket identifier will likely never be hard coded. It is data that will be determined at runtime 99% of the time. We'd get the bucket typically by asking the user for a selection but if we just wanted to get the first bucket available:
+The bucket identifier will likely never be hard coded. It is data that will be determined at runtime 99% of the time. We'd get the bucket typically by asking the user for a selection or as a function of some other part of a larger program but if we just want to enumerate all
 
-    dynamic buckets = await google.storage.v1.b.get(project: "example");
+    dynamic buckets = await google.storage.v1.b.get(project: project);
 
-Since we now have a dynamic object with the enumeration of all of the buckets we can drill down and get the first one:
+Since we now have a dynamic object with the enumeration of all of the buckets we can enumerate the buckets, and the object stored in each:
 
-    dynamic bucket = buckets.items.First().id;
+    foreach (var bucket in buckets.items)
+    {
+        Console.WriteLine("bucket {0}: {1}", bucket.id, bucket.name);
+        dynamic contents = await bucketEndPoint(bucket.id).o.get();
+        foreach (var item in contents.items)
+        {
+            Console.WriteLine("\tid: {0}", item.id);
+            Console.WriteLine("\tname: {0}", item.name);
+            Console.WriteLine("\tcontent type: {0}", item.contentType);
+            Console.WriteLine("\t-----");
+        }
+    }
 
