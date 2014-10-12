@@ -65,12 +65,15 @@ For all other request types named arguments result in query parameters.
 
 Because the DynamicRestClient encapsulates the HttpClient there are a couple of escape mechanisms to allow finer grained control over requests than might be implemented by convention.
 
-The first is that the DynamicRestClient constructor can also take an optional callback method so calling code can perform any final configuration of an HttpRequest immediately before its invocation. If supplied this callback will by called before each invocation of an http request. This allows the caller to set an additional request headers.
+The first is that the DynamicRestClient constructor can also take an optional callback method so calling code can perform any final configuration of an HttpRequest immediately before its invocation. If supplied, this callback will by called before each invocation of an http request. This allows the caller to set an additional request headers.
 
-    dynamic proxy = new DynamicRestClient("https://www.googleapis.com/oauth2/v1/userinfo", null, async request =>
-        {
-            var token = await _oauth2Service.GetAccessToken();
-            request.Headers.Authorization = new AuthenticationHeaderValue("OAuth", token);
-        });
+    var oauth = new GoogleOAuth2("email profile");
+
+    // the cancellation token here is the one we passed in below
+    dynamic client = new DynamicRestClient("https://www.googleapis.com/oauth2/v1/userinfo", null, async (request, cancelToken) =>
+    {
+        var authToken = await oauth.Authenticate("", cancelToken);
+        request.Headers.Authorization = new AuthenticationHeaderValue("OAuth", authToken);
+    });
 
 The second is that an HttpContent object can be passed directly as an unnamed argument. This allows the caller to configure any content headers. The HttpContent object will be passed directly to the request as is.
