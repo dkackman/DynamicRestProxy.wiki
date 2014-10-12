@@ -28,13 +28,14 @@ These defaults apply to any request made on any endpoint created from the root c
 ## Conventions
 ### Unnamed Arguments
 When invoking the http verb methods, unnamed arguments are added to the request body as content. The type of the argument is used to determine how to serialize the argument into the request body.
-* Arguments that of types Stream or [StreamInfo](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/StreamInfo.cs) are serialized as StreamContent
-* Any argument of type byte[] will be serialized as a ByteArrayContent
-* Any argument of type HttpContent is passed directly to the request without modification (see below)
+* Arguments of types [Stream](http://msdn.microsoft.com/en-us/library/system.io.stream(v=vs.110).aspx) or [StreamInfo](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/StreamInfo.cs) are serialized as [StreamContent](http://msdn.microsoft.com/en-us/library/system.net.http.streamcontent(v=vs.118).aspx)
+* Any argument of type byte[] will be serialized as [ByteArrayContent](http://msdn.microsoft.com/en-us/library/system.net.http.bytearraycontent(v=vs.118).aspx)
+* Any argument that derives from [HttpContent](http://msdn.microsoft.com/en-us/library/system.net.http.httpcontent(v=vs.118).aspx) is passed directly to the request without modification (see below)
+* A [CancellationToken](http://msdn.microsoft.com/en-us/library/system.threading.cancellationtoken(v=vs.110).aspx) argument will be used  so that [requests can be cancelled](https://github.com/dkackman/DynamicRestProxy/wiki/Cancelling-Requests) if necessary
 * All other types are serialized as json
 
 #### Multipart Content
-Passing multiple unnamed arguments will result in multi-part content. Objects are serialized per the rules above in the order they are passed.
+Passing multiple unnamed arguments will result in [MultiPartContent](http://msdn.microsoft.com/en-us/library/system.net.http.multipartcontent(v=vs.118).aspx). Objects are serialized per the rules above in the order they are passed.
 
 ### Named Arguments
 Named arguments are passed following the [C# named arguments syntax](http://msdn.microsoft.com/en-us/library/dd264739.aspx). Named arguments are considered to be request parameters with the name being the parameter name and its value the parameter value.
@@ -45,7 +46,7 @@ Named arguments are passed following the [C# named arguments syntax](http://msdn
 Would result in the following endpoint url:
 http://openstates.org/api/v1/bills?state=mn&chamber=upper&status=passed_upper
 
-By default POST request parameters are serialized to the request body as application/x-www-form-urlencoded. If a POST request parameter needs to be a url query parameter, wrap the value object in a PostUrlParam, which will force it to be part of the endpoint url.
+By default POST request parameters are serialized to the request body as `application/x-www-form-urlencoded`. If a POST request parameter needs to be a url query parameter, wrap the value object in a [PostUrlParam](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/PostUrlParam.cs), which will force it to be part of the endpoint url.
 
     var defaults = new DynamicRestClientDefaults();
     defaults.OAuthToken = _token;
@@ -58,7 +59,7 @@ By default POST request parameters are serialized to the request body as applica
         Assert.IsNotNull(result);
     }
 
-For all other request types named arguemnts result in query parameters.
+For all other request types named arguments result in query parameters.
 
 ### Escape Mechanisms
 
