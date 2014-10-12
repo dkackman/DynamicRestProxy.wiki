@@ -63,7 +63,7 @@ For all other request types named arguments result in query parameters.
 
 ### Escape Mechanisms
 
-Because the DynamicRestClient encapsulates the HttpClient there are a couple of escape mechanisms to allow finer grained control over requests than might be implemented by convention.
+Because the DynamicRestClient encapsulates the HttpClient there are a few of escape mechanisms to allow finer grained control over requests than might be implemented by convention.
 
 The first is that the DynamicRestClient constructor can also take an optional callback method so calling code can perform any final configuration of an HttpRequest immediately before its invocation. If supplied, this callback will by called before each invocation of an http request. This allows the caller to set an additional request headers.
 
@@ -77,3 +77,18 @@ The first is that the DynamicRestClient constructor can also take an optional ca
     });
 
 The second is that an HttpContent object can be passed directly as an unnamed argument. This allows the caller to configure any content headers. The HttpContent object will be passed directly to the request as is.
+
+Lastly, if request parameter names conflict with C# keywords they cannot be passed using the named argument syntax. In this case, named arguments can also be passed as name value pairs in a dictionary.
+
+    dynamic client = new DynamicRestClient("http://openstates.org/api/v1/");
+
+    string key = CredentialStore.RetrieveObject("sunlight.key.json").Key;
+
+    var parameters = new Dictionary<string, object>()
+    {
+        { "lat", 44.926868 },
+        { "long", -93.214049 } // since long is a keyword we need to pass arguments in a Dictionary
+    };
+    var result = await client.legislators.geo.get(paramList: parameters, apikey: key);
+    Assert.IsNotNull(result);
+    Assert.IsTrue(result.Count > 0);
