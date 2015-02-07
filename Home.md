@@ -6,7 +6,7 @@ The main purpose of which is to show usage examples since dynamic objects to not
   - [Contructing endpoints](https://github.com/dkackman/DynamicRestProxy/wiki/Constructing-endpoint-paths)
   - [DynamicRestClient disposal](https://github.com/dkackman/DynamicRestProxy/wiki/DynamicRestClient-and-disposal)
   - [Controlling Deserialization](https://github.com/dkackman/DynamicRestProxy/wiki/Response-Deserialization)
-  - [Controlling the HttpClient configuration](https://github.com/dkackman/DynamicRestProxy/wiki/Portable-HttpClient-Examples)
+  - [Controlling the HttpClient configuration](https://github.com/dkackman/DynamicRestProxy/wiki/HttpClient-Configuration)
 - [RestSharp examples](https://github.com/dkackman/DynamicRestProxy/wiki/RestSharp-Examples)
 
 Nuget Package
