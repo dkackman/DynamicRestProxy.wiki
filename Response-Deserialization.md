@@ -1,4 +1,4 @@
-# Desrialization Conventions
+# Deserialization Conventions
 
 ## Dynamically Typed Response
 
