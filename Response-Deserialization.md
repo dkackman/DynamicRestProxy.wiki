@@ -7,8 +7,8 @@ By default any of the supported http verb methods (get, post, put, patch, delete
     using (dynamic google = new DynamicRestClient("https://www.googleapis.com/"))
     {
         dynamic bucket = await google.storage.v1.b("uspto-pair").get();
-        Assert.IsNotNull(bucket );
-        Assert.AreEqual(bucket .name, "uspto-pair");
+        Assert.IsNotNull(bucket);
+        Assert.AreEqual(bucket.name, "uspto-pair");
     }    
 
 It is possible to retrieve the response in a few other formats. 
