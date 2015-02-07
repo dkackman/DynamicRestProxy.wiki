@@ -1,6 +1,6 @@
 # Deserialization Conventions
 
-## Dynamically Typed Response
+## Dynamically Typed Responses
 
 By default any of the supported http verb methods (get, post, put, patch, delete) expects the response, if any, to be a JSON string and will return it deserialized as a dynamic object (`ExpandoObject`). 
 
@@ -13,7 +13,7 @@ By default any of the supported http verb methods (get, post, put, patch, delete
 
 It is possible to retrieve the response in a few other formats. 
 
-## Statically Typed Response
+## Statically Typed Responses
 If it is desired that a JSON response be deserialized as a static type, that type can be passed to a verb invocation as an unnamed argument. 
 
     public class Bucket
