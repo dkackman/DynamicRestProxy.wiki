@@ -4,15 +4,12 @@
 
 By default any of the supported http verb methods (get, post, put, patch, delete) expects the response, if any, to be a JSON string and will return it deserialized as a dynamic object (`ExpandoObject`). 
 
-    public async Task DeserializeToStaticType()
+    using (dynamic google = new DynamicRestClient("https://www.googleapis.com/"))
     {
-        using (dynamic google = new DynamicRestClient("https://www.googleapis.com/"))
-        {
-            dynamic bucket = await google.storage.v1.b("uspto-pair").get();
-            Assert.IsNotNull(bucket );
-            Assert.AreEqual(bucket .name, "uspto-pair");
-        }
-    }
+        dynamic bucket = await google.storage.v1.b("uspto-pair").get();
+        Assert.IsNotNull(bucket );
+        Assert.AreEqual(bucket .name, "uspto-pair");
+    }    
 
 It is possible to retrieve the response in a few other formats. 
 
