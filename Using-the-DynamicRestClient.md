@@ -1,6 +1,6 @@
 The portable version of this code has both a client class and a proxy class that use [System.Net.Http.HttpClient](http://msdn.microsoft.com/en-us/library/system.net.http.httpclient(v=vs.118).aspx) for communication.
 
-The [DynamicRestClient](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/DynamicRestClient.cs) encapsulates the HttpClient instance and makes some assumptions about how to configure it to support the most common ways Rest APIs are constructed. An HttpClient is created for each verb invocation. Calling code does not need to worry about lifetime management or disposal.
+The [DynamicRestClient](https://github.com/dkackman/DynamicRestProxy/blob/master/DynamicRestProxy.Portable/DynamicRestClient.cs) encapsulates the HttpClient instance and makes some assumptions about how to configure it to support the most common ways Rest APIs are constructed. 
 
     dynamic client = new DynamicRestClient("http://dev.virtualearth.net/REST/v1/");
 
