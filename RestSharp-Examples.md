@@ -1,3 +1,5 @@
+### Note that the RestSharp version has been removed from the 2.x code
+
 Basic GET with no parameters:
 http://openstates.org/api/v1/metadata/mn/
 
